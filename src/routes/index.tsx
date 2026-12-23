@@ -1,6 +1,13 @@
 import { Terrain } from "../components/Terrain";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowDown, Download, Mail, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowDown,
+  BriefcaseBusiness,
+  Download,
+  Mail,
+  MapPin,
+} from "lucide-react";
 import { Cards } from "../components/Projects";
 import { projects } from "../data/projects";
 import { bio, email, github, name, experience } from "../data/profile";
@@ -56,17 +63,22 @@ function Home() {
         </div>
         <Cards items={projects.slice(0, 3)} />
       </section>
-      <section className="wrap section prose">
-        <h2>Experience</h2>
-        <h3>{experience[0].role}</h3>
-        <small>{experience[0].period}</small>
-        <p>
-          {experience[0].description} I’m also a fourth-year undergraduate at
-          National University, Bangladesh.
-        </p>
-        <Link to="/about" className="accent">
-          More about me →
-        </Link>
+      <section id="experience" className="wrap section">
+        <div className="sectionhead">
+          <h2>Experience</h2>
+          <Link to="/about">
+            More about me <ArrowRight size={17} />
+          </Link>
+        </div>
+        <div className="grid gap-4 rounded-2xl border border-(--line) bg-(--panel) p-6 md:grid-cols-[2fr_3fr] md:items-center lg:gap-10 lg:p-9">
+          <div>
+            <small>
+              <BriefcaseBusiness size={17} /> {experience[0].period}
+            </small>
+            <h3 className="mt-3">{experience[0].role}</h3>
+          </div>
+          <p>{experience[0].description}</p>
+        </div>
       </section>
       <Activity />
     </>

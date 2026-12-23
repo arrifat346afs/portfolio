@@ -8,15 +8,17 @@ export const experience = [
     role: "Independent Frontend Developer",
     period: "February 2025 – Present",
     description:
-      "I build and publish open-source software, from React search interfaces to Linux desktop tools. I use coding agents to explore implementation options and review the resulting changes against the original requirements.",
+      "I taught myself frontend development by building React applications. I build open-source web and Linux desktop apps. I’ve also used Clerk to protect dashboard routes in Next.js and configured Better Auth with Drizzle ORM and Neon PostgreSQL for the Descify website.",
   },
 ];
 export const skills = {
   Frontend:
     "React, TypeScript, JavaScript, HTML, CSS, Next.js, Tailwind CSS, shadcn/ui, Radix UI",
+  "Backend and databases":
+    "Clerk, Better Auth, Neon PostgreSQL, Drizzle ORM, Appwrite",
   Desktop: "Tauri, Electron",
   "Learning through desktop projects": "Rust, GPUI, egui",
-  Development: "Git, GitHub, Vite, ESLint, REST APIs, Appwrite, Drizzle ORM",
+  Development: "Git, GitHub, Vite, ESLint, REST APIs",
   Environment: "Linux, shell scripting",
   "AI-assisted development": "T3 Code, OpenCode, OpenAI Codex",
 };

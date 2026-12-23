@@ -29,10 +29,10 @@ For Vercel, import the repository root with the TanStack Start preset, Bun insta
 | --- | --- |
 | VITE_SITE_URL | Public production origin |
 | GITHUB_TOKEN | Optional server token with public read access only |
-| RESEND_API_KEY | Optional server key for sending via Resend |
-| CONTACT_FROM | Verified Resend sender address, used with the key |
+| GMAIL_USER | Gmail address used to send and receive contact messages |
+| GMAIL_APP_PASSWORD | Google App Password, available when 2-Step Verification is enabled |
 
-Without both mail settings, the form opens an email draft. The recipient lives in src/data/profile.ts. Changing providers only requires replacing the server delivery function and its configuration check. Direct sending requires a valid payload, an empty honeypot and provider acceptance. The IP limit is three attempts per ten minutes per process. Cold starts reset it and parallel instances do not share it. Configure an edge rate limit for sustained public traffic.
+Without both Gmail settings, the form opens an email draft. The sender and recipient use GMAIL_USER. Visitor email is set as reply-to. The app password stays server-side. Create a Google App Password from Google Account → Security → 2-Step Verification → App passwords. Do not use your normal Google password. Direct sending uses Gmail SMTP over TLS and requires a valid payload, an empty honeypot and SMTP acceptance. The IP limit is three attempts per ten minutes per process. Cold starts reset it and parallel instances do not share it. Configure an edge rate limit for sustained public traffic.
 
 GitHub uses up to 100 recently updated public repositories, primary languages, recent events and latest release asset totals for the four release projects. Forks are listed separately. Downloads count assets, never people. Successful and failed snapshots are cached for 15 minutes per instance. GitHub outages leave static content intact. The feed is client-queried via a server function. No client token is needed.
 

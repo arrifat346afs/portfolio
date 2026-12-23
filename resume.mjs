@@ -1,6 +1,13 @@
 import { chromium } from "playwright";
 import { projects } from "./src/data/projects.ts";
-import { name, email, github, bio, experience } from "./src/data/profile.ts";
+import {
+  name,
+  email,
+  github,
+  bio,
+  experience,
+  skills,
+} from "./src/data/profile.ts";
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
 });
@@ -14,7 +21,7 @@ await page.setContent(
     )
     .join(
       "",
-    )}<h2>Skills</h2><p><b>Frontend</b> &nbsp; React, TypeScript, JavaScript, Next.js, HTML, CSS, Tailwind CSS, shadcn/ui</p><p><b>Development</b> &nbsp; Linux, Git, Vite, REST APIs, Appwrite, Tauri · Learning Rust, GPUI and egui</p><p><b>AI-assisted development</b> &nbsp; T3 Code, OpenCode, OpenAI Codex</p><h2>Education</h2>National University, Bangladesh · Fourth-year undergraduate`,
+    )}<h2>Skills</h2><p><b>Frontend</b> &nbsp; React, TypeScript, JavaScript, Next.js, HTML, CSS, Tailwind CSS, shadcn/ui</p><p><b>Backend and databases</b> &nbsp; ${skills["Backend and databases"]}</p><p><b>Development</b> &nbsp; Linux, Git, Vite, REST APIs, Tauri · Learning Rust, GPUI and egui</p><p><b>AI-assisted development</b> &nbsp; T3 Code, OpenCode, OpenAI Codex</p><h2>Education</h2>National University, Bangladesh · Fourth-year undergraduate`,
 );
 await page.pdf({ path: "public/resume.pdf", preferCSSPageSize: true });
 await browser.close();

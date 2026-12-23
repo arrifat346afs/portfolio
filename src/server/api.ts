@@ -19,5 +19,5 @@ export const send = createServerFn({ method: "POST" })
   .validator(schema)
   .handler(async ({ data }) => (await import("./mail.server")).deliver(data));
 export const enabled = createServerFn({ method: "GET" }).handler(async () =>
-  Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM),
+  Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
 );

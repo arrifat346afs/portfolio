@@ -122,14 +122,22 @@ export const projects: Project[] = [
     name: "Descify Website",
     repo: "Descify-wab",
     kind: "Web",
-    stack: ["Next.js", "TypeScript", "shadcn/ui", "Motion"],
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "shadcn/ui",
+      "Motion",
+      "Better Auth",
+      "Drizzle ORM",
+      "Neon PostgreSQL",
+    ],
     description:
       "The responsive product website and download experience for Descify.",
     problem:
       "A visitor needs to see how metadata editing works before committing to a desktop download.",
     work: "I built the product introduction, feature sections, frequently asked questions and a dedicated download page.",
     architecture:
-      "Next.js routes compose section components with shadcn/ui primitives. Motion animates the introduction, while the download view connects visitors to GitHub releases.",
+      "Next.js routes compose section components with shadcn/ui primitives. Motion animates the introduction, while the download view connects visitors to GitHub releases. I configured Better Auth to use Drizzle’s PostgreSQL adapter, with Drizzle connecting to Neon over HTTP.",
     decision:
       "The application preview appears alongside the explanation so visitors can inspect the editing workflow before choosing a package.",
     performance:
