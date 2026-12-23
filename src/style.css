@@ -935,8 +935,6 @@ h1 {
   aspect-ratio: 1/1.05;
   object-fit: cover;
   object-position: center top;
-  filter: saturate(0.72);
-  transition: filter 0.4s;
 }
 .print figcaption {
   display: flex;
@@ -966,9 +964,6 @@ h1 {
 .portrait:hover .print {
   rotate: 0.5deg;
   scale: 1.025;
-}
-.portrait:hover .photo {
-  filter: none;
 }
 .portrait:hover .penguin {
   rotate: 21deg;
