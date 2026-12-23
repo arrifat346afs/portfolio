@@ -1,5 +1,6 @@
 export interface Project {
   slug: string;
+  story?: string;
   name: string;
   repo: string;
   kind: "Desktop" | "Web" | "Hobby";
@@ -22,6 +23,8 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: "descify",
+    story:
+      "Writing titles and keywords for a whole folder of images gets repetitive. I built Descify to draft them in batches, then let me edit every result before it leaves my desktop.",
     icon: "/projects/descify-icon.webp",
     name: "Descify",
     repo: "Descify",
@@ -47,6 +50,8 @@ export const projects: Project[] = [
   },
   {
     slug: "tuxscale",
+    story:
+      "I wanted to see exactly what an upscaler changed in a moving image. In TuxScale, I can drag a divider across the video while both versions play in sync.",
     icon: "/projects/tuxscale-icon.webp",
     name: "TuxScale",
     repo: "TuxScale",
@@ -71,30 +76,9 @@ export const projects: Project[] = [
     alt: "TuxScale processing dialog over a mountain preview",
   },
   {
-    slug: "appvault",
-    icon: "/projects/appvault-icon.webp",
-    name: "AppVault",
-    repo: "AppVault",
-    kind: "Desktop",
-    stack: ["Rust", "egui", "eframe", "Tokio"],
-    description: "Manage, update and roll back Linux AppImages in one place.",
-    problem:
-      "Standalone AppImages can sit in different folders and use different update sources. Replacing a working binary also carries a risk.",
-    work: "I brought scanning, launcher creation, update checks and backup restoration into one application library.",
-    architecture:
-      "The scanner builds local records. Provider modules resolve updates while the desktop module manages launcher entries. Rust and egui keep this interface native.",
-    decision:
-      "Keeping a backup before replacing a binary gives the user a way back if a new version fails.",
-    performance:
-      "A bounded disk cache stores the community catalog. A previously fetched catalog remains useful offline, while new downloads need a connection.",
-    lesson:
-      "Discovery and installation need separate boundaries. Catalog data can describe a file without permission to execute it.",
-    release: "v0.1.4",
-    demo: "catalog",
-    alt: "AppVault library showing installed AppImages and update actions",
-  },
-  {
     slug: "veyra",
+    story:
+      "I wanted a file manager that remembers where I left off. In Veyra, a move can finish halfway and the files that still need attention stay selected.",
     icon: "/projects/veyra-icon.webp",
     name: "Veyra",
     repo: "Veyra",
@@ -117,7 +101,34 @@ export const projects: Project[] = [
     alt: "Veyra folder grid and places sidebar",
   },
   {
+    slug: "appvault",
+    story:
+      "My AppImages were scattered across folders. I wanted one place to find them, add them to the desktop menu and roll back an update if it broke something.",
+    icon: "/projects/appvault-icon.webp",
+    name: "AppVault",
+    repo: "AppVault",
+    kind: "Desktop",
+    stack: ["Rust", "egui", "eframe", "Tokio"],
+    description: "Manage, update and roll back Linux AppImages in one place.",
+    problem:
+      "Standalone AppImages can sit in different folders and use different update sources. Replacing a working binary also carries a risk.",
+    work: "I brought scanning, launcher creation, update checks and backup restoration into one application library.",
+    architecture:
+      "The scanner builds local records. Provider modules resolve updates while the desktop module manages launcher entries. Rust and egui keep this interface native.",
+    decision:
+      "Keeping a backup before replacing a binary gives the user a way back if a new version fails.",
+    performance:
+      "A bounded disk cache stores the community catalog. A previously fetched catalog remains useful offline, while new downloads need a connection.",
+    lesson:
+      "Discovery and installation need separate boundaries. Catalog data can describe a file without permission to execute it.",
+    release: "v0.1.4",
+    demo: "catalog",
+    alt: "AppVault library showing installed AppImages and update actions",
+  },
+  {
     slug: "descify-web",
+    story:
+      "I built Descify’s website with Next.js so people can see how batch editing works before they install the app. I designed the responsive pages and connected the downloads to GitHub releases.",
     icon: "/projects/descify-icon.webp",
     name: "Descify Website",
     repo: "Descify-wab",
@@ -146,6 +157,28 @@ export const projects: Project[] = [
       "A screenshot answers a different question from a feature list. It shows where each step happens.",
     live: "https://descify-eta.vercel.app/",
     alt: "Descify landing page with product introduction and download links",
+  },
+  {
+    slug: "hyprflow",
+    name: "HyprFlow",
+    repo: "HyprFlow-",
+    kind: "Desktop",
+    icon: "/projects/hyprflow-icon.webp",
+    stack: ["Rust", "GPUI", "Lua", "Hyprland"],
+    release: "v0.5.0",
+    alt: "HyprFlow’s window spacing and border settings alongside a tiling preview",
+    description: "A visual settings editor for the Hyprland desktop.",
+    problem:
+      "A desktop configuration can contain years of personal tweaks. A graphical editor needs to coexist with the parts people prefer to manage themselves.",
+    work: "I built controls for gaps, borders, decoration, keybindings, input and monitor layout, along with a preview of tiled windows.",
+    architecture:
+      "Rust handles configuration files and communication with Hyprland through hyprctl. GPUI renders the settings and preview. HyprFlow keeps the settings it manages in separate Lua files.",
+    decision:
+      "Setup backs up the main Lua file if a backup does not exist. Each edit updates just the selected option so unrelated entries and external border colors survive.",
+    performance:
+      "Switches apply immediately. Text and number fields wait for Apply, avoiding intermediate writes as someone types a value.",
+    lesson:
+      "A settings editor needs a way to read changes made outside it. Refreshing from the running desktop keeps the controls useful alongside a text editor.",
   },
   {
     slug: "movie-search",
@@ -214,3 +247,5 @@ export const projects: Project[] = [
     alt: "SystemPulse for Noctalia showing the CPU history graph and device sidebar",
   },
 ];
+
+export const selectedWork = projects.filter((project) => project.story);

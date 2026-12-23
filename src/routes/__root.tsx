@@ -7,11 +7,12 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import { ArrowUpRight, Sun, Moon, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as motion from "motion/react-m";
-import { github, name } from "../data/profile";
+import { github, linkedin, name } from "../data/profile";
 import "../style.css";
+const brandIcon = "/icon.svg?v=2";
 const features = () => import("../components/animation").then((m) => m.default);
 export const Route = createRootRoute({
   head: () => ({
@@ -20,8 +21,8 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
     ],
     links: [
-      { rel: "icon", href: "/icon.svg" },
-      { rel: "apple-touch-icon", href: "/icon.png" },
+      { rel: "icon", href: brandIcon, type: "image/svg+xml", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/icon.png?v=2" },
     ],
   }),
   shellComponent: Shell,
@@ -55,6 +56,26 @@ function Shell({ children }: { children: React.ReactNode }) {
     </html>
   );
 }
+const localTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Dhaka",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+});
+function Clock() {
+  const [time, set] = useState("");
+  useEffect(() => {
+    const update = () => set(localTime.format(new Date()));
+    update();
+    const id = setInterval(update, 10000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className="location">
+      Dhaka, BD <span>{time}</span>
+    </span>
+  );
+}
 function Layout() {
   const path = useLocation({ select: (l) => l.pathname });
   const [open, set] = useState(false);
@@ -79,15 +100,8 @@ function Layout() {
               onClick={() => set(false)}
               aria-label="Rifat home"
             >
-              <svg
-                viewBox="0 0 40 32"
-                width="38"
-                fill="currentColor"
-                aria-hidden
-              >
-                <path d="M1 30 15 2h7L8 30zm13 0L27 4h5q13 9-1 18l6 8h-9l-7-12h6q6-1 3-6L21 30Z" />
-              </svg>
-              Rifat<span>.</span>
+              <img src={brandIcon} width="36" height="36" alt="" />
+              Rifat
             </Link>
             <button
               id="menu"
@@ -115,10 +129,11 @@ function Layout() {
                   </Link>
                 );
               })}
-              <a href={github}>
-                GitHub <ArrowUpRight size={15} />
-              </a>
+              <Link to="/contact">
+                Contact <ArrowUpRight size={14} />
+              </Link>
             </nav>
+            <Clock />
             <button
               className="theme"
               aria-label="Toggle theme"
@@ -135,13 +150,6 @@ function Layout() {
               <Sun size={19} />
               <Moon size={19} />
             </button>
-            <Link
-              className="btn contact"
-              to="/contact"
-              onClick={() => set(false)}
-            >
-              Contact <ArrowUpRight size={16} />
-            </Link>
           </div>
         </header>
         <main id="main" key={path}>
@@ -152,6 +160,7 @@ function Layout() {
           <Link to="/resume">Resume</Link>
           <Link to="/contact">Contact</Link>
           <a href={github}>GitHub ↗</a>
+          <a href={linkedin}>LinkedIn ↗</a>
         </footer>
       </MotionConfig>
     </LazyMotion>

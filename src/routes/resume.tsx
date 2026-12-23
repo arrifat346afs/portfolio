@@ -5,7 +5,7 @@ export const Route = createFileRoute("/resume")({
     seo(
       "/resume",
       "Resume",
-      "Preview and download the frontend engineering resume of Abdur Rahman Rifat.",
+      "Preview and download the frontend engineering resume of Ar Rifat.",
     ),
   component: () => (
     <div className="page wrap">

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, MapPin } from "lucide-react";
-import { Badge } from "../components/ui/badge";
-import { experience, milestones, skills } from "../data/profile";
+
+import { experience, milestones, name, skills } from "../data/profile";
 import { seo } from "../data/seo";
 
 export const Route = createFileRoute("/about")({
@@ -16,33 +16,42 @@ export const Route = createFileRoute("/about")({
 
 function About() {
   return (
-    <div className="page wrap">
-      <section className="grid items-center gap-6 pb-12 md:grid-cols-[1.25fr_1fr] lg:gap-16">
+    <div className="page wrap about">
+      <section className="grid items-center gap-6 pb-14 md:grid-cols-[1.25fr_1fr] lg:gap-16">
         <div>
           <small>
             <MapPin /> Bangladesh
           </small>
-          <h1>About me</h1>
+          <h1 className="mt-3">
+            About <i>me</i>
+          </h1>
           <p className="mt-6 text-lg md:text-xl">
             <strong className="text-(--text) font-medium">
-              I’m Abdur Rahman Rifat, a frontend engineer based in Bangladesh.
+              I’m {name}, a self-taught frontend engineer.
             </strong>{" "}
-            I’ve been working with React since February 2025, building web and
-            desktop applications with React, TypeScript, and Rust.
+            I started building with React in February 2025. These days I split
+            my time between web apps and tools for my Linux desktop.
           </p>
           <p className="my-5">
-            I enjoy building open-source software, exploring Linux desktop
-            development, and using AI-assisted tools to solve practical
-            engineering problems.
+            I built both the Descify desktop app and its{" "}
+            <Link
+              className="accent underline underline-offset-4"
+              to="/projects/$slug"
+              params={{ slug: "descify-web" }}
+            >
+              website
+            </Link>
+            . For the site, I wanted people to see what editing a batch of
+            images looks like before downloading the app.
           </p>
           <p>
-            I’m a fourth-year undergraduate at National University, Bangladesh,
-            and I’m looking for remote roles building React applications.
+            I’m looking for remote frontend roles working with React and
+            TypeScript.
           </p>
           <div className="actions mt-7">
             <Link to="/resume" className="btn primary">
               <FileText />
-              View resume
+              View résumé
             </Link>
             <Link to="/contact" className="btn">
               Get in touch
@@ -51,7 +60,7 @@ function About() {
           </div>
         </div>
         <img
-          className="w-full max-w-lg justify-self-center"
+          className="workstation w-full max-w-lg justify-self-center"
           width="460"
           height="340"
           src="/workstation.svg"
@@ -68,16 +77,15 @@ function About() {
               <p>{e.description}</p>
             </div>
           ))}
-          <ol className="mt-8 ml-1">
+          <ol className="milestones mt-8">
             {milestones.map(({ date, slug, title, detail }) => (
               <li
                 key={slug}
-                className="relative border-l border-(--line) pl-6 pb-6 last:pb-0 last:border-transparent"
+                className="border-t border-(--line) py-5 last:pb-0"
               >
-                <span className="dot absolute top-1 -left-2" />
                 <small>{date}</small>
                 <Link
-                  className="my-1 inline-flex items-center gap-1 text-lg font-medium"
+                  className="inline-flex items-center gap-1 text-xl font-medium"
                   to="/projects/$slug"
                   params={{ slug }}
                 >
@@ -91,24 +99,22 @@ function About() {
         </div>
       </section>
       <section className="about-row">
-        <h2>Tools and skills</h2>
-        <dl className="grid gap-6">
+        <h2>
+          Tools <i>&amp;</i> skills
+        </h2>
+        <dl className="tool-list">
           {Object.entries(skills).map(([key, value]) => (
             <div key={key}>
-              <dt className="mb-2 font-medium">{key}</dt>
-              <dd className="flex flex-wrap gap-2">
-                {value.split(", ").map((tool) => (
-                  <Badge className="text-sm" key={tool}>
-                    {tool}
-                  </Badge>
-                ))}
-              </dd>
+              <dt className="font-medium">{key}</dt>
+              <dd className="text-(--sub)">{value}</dd>
             </div>
           ))}
         </dl>
       </section>
       <section className="about-row">
-        <h2>How I use AI when coding</h2>
+        <h2>
+          How I use <i>AI</i>
+        </h2>
         <p className="text-lg">
           I use T3 Code, OpenCode, and OpenAI Codex to help me write code and
           track down bugs. I break a feature into small steps, explain how each

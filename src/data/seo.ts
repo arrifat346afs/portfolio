@@ -1,4 +1,4 @@
-import { name, github, bio } from "./profile";
+import { name, github, linkedin, bio } from "./profile";
 export const origin = (
   import.meta.env.VITE_SITE_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
@@ -43,7 +43,7 @@ export function seo(
                 name,
                 jobTitle: "Frontend Engineer",
                 url: origin,
-                sameAs: [github],
+                sameAs: [github, linkedin],
               }),
         }),
       },

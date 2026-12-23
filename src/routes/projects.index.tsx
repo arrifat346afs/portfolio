@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Cards } from "../components/Projects";
+import { ProjectIndex } from "../components/Projects";
 import { projects } from "../data/projects";
 import { seo } from "../data/seo";
 export const Route = createFileRoute("/projects/")({
@@ -9,14 +9,14 @@ export const Route = createFileRoute("/projects/")({
     seo(
       "/projects",
       "Projects",
-      "Explore open-source React applications, AI image tools and Linux desktop software by Abdur Rahman Rifat.",
+      "Explore open-source React applications, AI image tools and Linux desktop software by Ar Rifat.",
     ),
 });
 function Projects() {
   const [filter, set] = useState("All");
   return (
     <div className="wrap page">
-      <small>Open source</small>
+      <small>Open source · {projects.length} projects</small>
       <h1>Projects</h1>
       <div className="actions my-8">
         {["All", "Desktop", "Web", "Hobby"].map((f) => (
@@ -30,7 +30,7 @@ function Projects() {
           </button>
         ))}
       </div>
-      <Cards
+      <ProjectIndex
         items={projects.filter((p) => filter === "All" || p.kind === filter)}
       />
     </div>

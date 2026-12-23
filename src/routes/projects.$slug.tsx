@@ -27,12 +27,15 @@ function CaseStudy() {
   const p = Route.useLoaderData();
   const [show, set] = useState(false);
   return (
-    <article className="page wrap prose">
+    <article className="page wrap prose study">
       <Link to="/projects" className="accent">
         ← All projects
       </Link>
-      <h1>{p.name}</h1>
-      <p>{p.description}</p>
+      <h1 className="detail-title">
+        {p.icon && <img alt="" width="64" height="64" src={p.icon} />}
+        {p.name}
+      </h1>
+      <p>{p.story ?? p.description}</p>
       <Stack p={p} />
       <div className="my-7">
         <Resources p={p} />

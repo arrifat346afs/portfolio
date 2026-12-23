@@ -19,7 +19,7 @@ import {
   Tag,
   type LucideIcon,
 } from "lucide-react";
-import { projects } from "../data/projects";
+import { selectedWork } from "../data/projects";
 import { gitInfo } from "../server/github";
 import { github } from "../data/profile";
 export default function Activity() {
@@ -92,7 +92,7 @@ function Feed() {
             <>
               <p>Live activity is unavailable. Browse the source on GitHub.</p>
               <div className="links">
-                {projects.slice(0, 3).map((p) => (
+                {selectedWork.map((p) => (
                   <a href={p.source ?? github + "/" + p.repo} key={p.slug}>
                     {p.name}
                     <ArrowUpRight />

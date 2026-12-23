@@ -11,7 +11,7 @@ export const Route = createFileRoute("/contact")({
     seo(
       "/contact",
       "Contact",
-      "Contact Abdur Rahman Rifat about remote React and frontend engineering opportunities.",
+      "Contact Ar Rifat about remote React and frontend engineering opportunities.",
     ),
 });
 function Contact() {

@@ -1,5 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { projects } from "../src/data/projects";
+const featured = [
+  "Descify",
+  "TuxScale",
+  "Veyra",
+  "AppVault",
+  "Descify Website",
+];
 test("navigation, keyboard, theme and filtering", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
@@ -8,6 +15,9 @@ test("navigation, keyboard, theme and filtering", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveClass("light");
   await page.getByRole("navigation").getByText("Projects").click();
+  await expect(page.locator(".archive-row:nth-child(-n+5) h2")).toHaveText(
+    featured,
+  );
   await page.getByRole("button", { name: "Web" }).click();
   await expect(page.locator("article")).toHaveCount(2);
   await page.getByText("Movie Search", { exact: true }).click();
@@ -97,14 +107,14 @@ test("project stacks on hover, keyboard focus and touch", async ({
   browser,
 }) => {
   await page.goto("/");
-  const card = page.locator(".card").first();
+  const card = page.locator(".chapter").first();
   const stack = card.locator(".shot-stack");
   await expect(stack).toHaveCSS("opacity", "0");
-  await card.locator(".shot").hover();
+  await card.locator(".preview").hover();
   await expect(stack).toHaveCSS("opacity", "1");
   await page.mouse.move(0, 0);
   await expect(stack).toHaveCSS("opacity", "0");
-  await card.locator(".shot").focus();
+  await card.locator(".preview").focus();
   await expect(stack).toHaveCSS("opacity", "1");
   const mobile = await browser.newPage({
     hasTouch: true,
@@ -112,33 +122,42 @@ test("project stacks on hover, keyboard focus and touch", async ({
   });
   await mobile.goto("/projects");
   await mobile.getByRole("button", { name: "Hobby" }).tap();
-  await expect(mobile.locator(".card")).toHaveCount(2);
+  await expect(mobile.locator(".archive-row")).toHaveCount(2);
   await expect(mobile.getByText("QML")).toBeVisible();
   await expect(mobile.getByText("Luau")).toBeVisible();
+  await mobile.goto("/");
   await expect(mobile.locator(".shot-stack").first()).toHaveCSS("opacity", "1");
   await mobile.close();
 });
 
-test("featured cards stay compact on large displays", async ({ page }) => {
-  await page.setViewportSize({ width: 2560, height: 1440 });
+test("selected work and profile links", async ({ page }) => {
   await page.goto("/");
-  const cards = page.locator("#work article");
-  await expect(cards).toHaveCount(3);
-  const rects = await cards.evaluateAll((nodes) =>
-    nodes.map((n) => n.getBoundingClientRect().toJSON()),
+  await expect(page.locator("#work h3")).toHaveText(featured);
+  await expect(page.locator('.descify-web a[title="Website"]')).toHaveAttribute(
+    "href",
+    "https://descify-eta.vercel.app/",
   );
-  for (const rect of rects) {
-    expect(rect.top).toBeCloseTo(rects[0].top, 0);
-    expect(rect.width).toBeLessThan(420);
-  }
+  await expect(
+    page.locator(".intro a", { hasText: "LinkedIn" }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/abdur-rahman-rifat-429797272/",
+  );
+  await page.getByRole("link", { name: "Get in touch" }).click();
+  await expect(page).toHaveURL(/contact$/);
+  await page.getByRole("link", { name: "Rifat home" }).click();
+  await page.getByRole("link", { name: "Résumé", exact: true }).click();
+  await expect(page).toHaveURL(/resume$/);
 });
-test("hero motion responds to the pointer, pauses and respects reduced motion", async ({
+test("wireframe experiment responds to the pointer, pauses and respects reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  await page.getByText("Interactive wireframe").click();
   const canvas = page.locator(".terrain canvas");
   await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
   const pixels = () =>
     canvas.evaluate((node) => {
       const c = node as HTMLCanvasElement;
