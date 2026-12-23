@@ -20,7 +20,7 @@ function About() {
       <section className="grid items-center gap-6 pb-14 md:grid-cols-[1.25fr_1fr] lg:gap-16">
         <div>
           <small>
-            <MapPin /> Bangladesh
+            <MapPin /> Sylhet, Bangladesh
           </small>
           <h1 className="mt-3">
             About <i>me</i>

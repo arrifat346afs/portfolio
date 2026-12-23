@@ -72,7 +72,7 @@ function Clock() {
   }, []);
   return (
     <span className="location">
-      Dhaka, BD <span>{time}</span>
+      Sylhet, BD <span>{time}</span>
     </span>
   );
 }

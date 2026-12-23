@@ -48,7 +48,7 @@ function Home() {
             .
           </h1>
           <p>
-            I’m a <strong>frontend engineer</strong> from Bangladesh. I build
+            I’m a <strong>frontend engineer</strong> from Sylhet, Bangladesh. I build
             with React, tinker with Linux, and make open-source tools for the
             things I do every day.
           </p>

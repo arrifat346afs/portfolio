@@ -51,34 +51,34 @@ export const projects: Project[] = [
   {
     slug: "tuxscale",
     story:
-      "I wanted to see exactly what an upscaler changed in a moving image. In TuxScale, I can drag a divider across the video while both versions play in sync.",
+      "I could find image upscalers for Linux, but not a video upscaler that fit what I needed. I first built on Upscayl's NCNN backend. I still use it for image processing, and used it as the starting point while I built a video pipeline around extracted frames.",
     icon: "/projects/tuxscale-icon.webp",
     name: "TuxScale",
     repo: "TuxScale",
     kind: "Desktop",
     stack: ["Rust", "GPUI", "FFmpeg", "Vulkan"],
     description:
-      "Upscale images and videos on Linux and compare the results in sync.",
+      "Upscale video on Linux with GPU accelerated processing and synchronized before and after comparison.",
     problem:
-      "Comparing two videos in separate players makes it hard to check fine detail at the same instant.",
-    work: "I built controls for model, scale, tile size and output quality alongside a draggable comparison view, seeking and cancellation.",
+      "Upscayl's NCNN backend works for my image processing, but when I used it for video frames, it did not use my NVIDIA GPU consistently or as fully as I wanted. I needed another backend option for video workloads.",
+    work: "I kept Upscayl's NCNN backend for image processing and added a PyTorch CUDA option for video upscaling on NVIDIA GPUs. I also replaced the Electron desktop app with a Rust and GPUI version after Electron builds grew to roughly 3–4 GB. The Rust release stays below 2 GB.",
     architecture:
-      "GPUI renders the controls. Rust coordinates jobs and reads progress from NCNN/Vulkan or Python and PyTorch CUDA workers. FFmpeg handles video processing.",
+      "FFmpeg extracts frames from the source video and assembles the processed frames into an output video. Rust coordinates processing and the GPUI interface. TuxScale retains Upscayl's NCNN backend for image processing and includes a Python/PyTorch CUDA worker for GPU based processing.",
     decision:
-      "A shared playback position keeps the original and the result aligned while the divider moves. Muted playback keeps the preview focused on the image.",
+      "Keeping the image backend while adding a PyTorch CUDA option gave me a way to choose a video processing path around my NVIDIA GPU. Replacing Electron with Rust brought the release package below 2 GB. A shared playback position keeps the original and result aligned as I move the comparison divider.",
     performance:
       "Preview decoding is capped at 960 × 540. The exported file uses the selected resolution and keeps its own audio handling.",
     lesson:
-      "Preview and export have different jobs. They can share timing without sharing the same resolution.",
+      "Adapting an image model to video exposed limits that were not obvious from single-image tests, especially around GPU use. Desktop framework choice also affects whether a useful build is practical to distribute. I ended up treating processing performance and release size as core product constraints.",
     release: "v2.0.3",
     extra: "controls",
     demo: "compare",
-    alt: "TuxScale processing dialog over a mountain preview",
+    alt: "TuxScale comparing a portrait before and after 3× upscaling with a vertical divider",
   },
   {
     slug: "veyra",
     story:
-      "I wanted a file manager that remembers where I left off. In Veyra, a move can finish halfway and the files that still need attention stay selected.",
+      "Linux already has capable file managers, but their interfaces do not always fit how I work, and system updates can disrupt custom themes. I wanted a file manager whose interface and behavior I could shape around my own workflow.",
     icon: "/projects/veyra-icon.webp",
     name: "Veyra",
     repo: "Veyra",
@@ -87,18 +87,18 @@ export const projects: Project[] = [
     description:
       "A Linux file manager with tabbed navigation, multiple layouts and reversible file operations.",
     problem:
-      "Moving files across folders is easy to interrupt. A skipped item should still be visible after a partial move.",
-    work: "I worked on tab history, clickable breadcrumbs, file selection, copy and move operations, batch rename previews and Trash recovery.",
+      "Existing file managers did not give me the combination of interface, features, and reliable theming I wanted. Custom themes can also need attention after desktop or system updates. File operations introduced their own edge cases, such as preserving skipped files after a partial move.",
+    work: "I built Veyra as my own Linux file manager, implementing tab history, clickable breadcrumbs, file selection, copy and move operations, batch rename previews, Trash recovery, and a theme that can follow Noctalia's palette.",
     architecture:
-      "GPUI components render grid, list and column layouts. Selection, keyboard shortcuts and file services are separate modules so each view can work with the same operations.",
+      "I used AI coding tools as part of the implementation, while grounding the work in documentation and studying how established open-source file managers such as GNOME Files and KDE Dolphin handle their features. I then adapted those ideas to Rust and GPUI, with shared file operations supporting Veyra's grid, list and column views.",
     decision:
-      "Cut entries stay dimmed across tabs. A successful paste clears only the moved entries, leaving skipped files marked for another attempt.",
+      "I treated the existing file managers as references for established interaction patterns, then made choices that fit Veyra and my workflow. Cut entries stay dimmed across tabs, and a successful paste clears only the moved entries, leaving skipped files marked for another attempt.",
     performance:
       "Thumbnail workers run away from the render thread and use a cache, keeping image decoding out of layout work.",
     lesson:
-      "Undo needs a precise boundary. Trash operations can be restored, while permanent deletion requires explicit confirmation.",
+      "AI helped me explore and implement features, but it needed project context and reliable references. Reading documentation, comparing existing implementations, and checking the result against Veyra's behavior kept the decisions grounded. Undo also needs a clear boundary, so Trash operations can be restored while permanent deletion requires confirmation.",
     release: "v0.1.13",
-    alt: "Veyra folder grid and places sidebar",
+    alt: "Veyra Home in a dark theme with white folder icons and a places sidebar",
   },
   {
     slug: "appvault",
@@ -123,7 +123,7 @@ export const projects: Project[] = [
       "Discovery and installation need separate boundaries. Catalog data can describe a file without permission to execute it.",
     release: "v0.1.4",
     demo: "catalog",
-    alt: "AppVault library showing installed AppImages and update actions",
+    alt: "AppVault grid of installed AppImages with versions, update status and launch buttons",
   },
   {
     slug: "descify-web",
