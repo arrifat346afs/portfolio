@@ -1,0 +1,172 @@
+import { test, expect } from "@playwright/test";
+import { projects } from "../src/data/projects";
+test("navigation, keyboard, theme and filtering", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByText("Skip to content")).toBeFocused();
+  await page.getByLabel("Toggle theme").click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass("light");
+  await page.getByRole("navigation").getByText("Projects").click();
+  await page.getByRole("button", { name: "Web" }).click();
+  await expect(page.locator("article")).toHaveCount(2);
+  await page.getByText("Movie Search", { exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Movie Search");
+});
+test("mobile menu and tablet layout", async ({ page }) => {
+  for (const width of [375, 820, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/");
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(width);
+    if (width === 375) {
+      await page.getByLabel("Toggle navigation").click();
+      await page.getByRole("navigation").getByText("About").click();
+      await expect(page.locator("h1")).toHaveText("About me");
+    }
+  }
+});
+test("contact validation and resume download", async ({ page }) => {
+  await page.goto("/contact");
+  await page
+    .getByRole("button", { name: /Open email draft|Send message/ })
+    .click();
+  await expect(page.getByText("Enter a valid email")).toBeVisible();
+  await page.goto("/resume");
+  const download = page.waitForEvent("download");
+  await page.getByText("Download resume").click();
+  expect((await download).suggestedFilename()).toBe("resume.pdf");
+});
+test("project routes, screenshots, internal links and 404", async ({
+  page,
+  request,
+}) => {
+  const links = new Set<string>(["/robots.txt", "/sitemap.xml"]);
+  for (const path of [
+    "/",
+    "/projects",
+    "/contact",
+    "/about",
+    "/resume",
+    ...projects.map((p) => "/projects/" + p.slug),
+  ]) {
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page.locator("h1")).toBeVisible();
+    for (const link of await page
+      .locator('a[href^="/"],img')
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.getAttribute("href") || n.getAttribute("src")),
+      ))
+      if (link) links.add(link);
+  }
+  for (const link of links)
+    expect((await request.get(link)).ok(), link).toBe(true);
+  for (const path of ["/missing", "/projects/missing"]) {
+    expect((await page.goto(path))?.status()).toBe(404);
+    await expect(page.getByText("Page not found")).toBeVisible();
+  }
+});
+test("gallery and demos", async ({ page }) => {
+  for (const slug of ["descify", "tuxscale", "appvault"]) {
+    await page.goto("/projects/" + slug);
+    await page.getByRole("button", { name: "Try interactive demo" }).click();
+    if (slug === "descify") {
+      await page.getByAltText(/Image preview/).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await page.getByAltText("Microscope", { exact: true }).click();
+      await page.getByLabel("title", { exact: true }).fill("New title");
+      await expect(page.getByText("Export CSV")).toHaveAttribute(
+        "href",
+        /New%20title/,
+      );
+    } else if (slug === "tuxscale") {
+      const range = page.getByLabel("Comparison divider");
+      await range.press("ArrowRight");
+      await expect(range).toHaveValue("51");
+    } else {
+      await page.getByLabel("Search apps").fill("krita");
+      await page.getByText("Install", { exact: true }).click();
+      await expect(page.getByText("Remove")).toBeVisible();
+    }
+  }
+});
+test("project stacks on hover, keyboard focus and touch", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/");
+  const card = page.locator(".card").first();
+  const stack = card.locator(".shot-stack");
+  await expect(stack).toHaveCSS("opacity", "0");
+  await card.locator(".shot").hover();
+  await expect(stack).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(stack).toHaveCSS("opacity", "0");
+  await card.locator(".shot").focus();
+  await expect(stack).toHaveCSS("opacity", "1");
+  const mobile = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 375, height: 800 },
+  });
+  await mobile.goto("/projects");
+  await mobile.getByRole("button", { name: "Hobby" }).tap();
+  await expect(mobile.locator(".card")).toHaveCount(2);
+  await expect(mobile.getByText("QML")).toBeVisible();
+  await expect(mobile.getByText("Luau")).toBeVisible();
+  await expect(mobile.locator(".shot-stack").first()).toHaveCSS("opacity", "1");
+  await mobile.close();
+});
+
+test("featured cards stay compact on large displays", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.goto("/");
+  const cards = page.locator("#work article");
+  await expect(cards).toHaveCount(3);
+  const rects = await cards.evaluateAll((nodes) =>
+    nodes.map((n) => n.getBoundingClientRect().toJSON()),
+  );
+  for (const rect of rects) {
+    expect(rect.top).toBeCloseTo(rects[0].top, 0);
+    expect(rect.width).toBeLessThan(420);
+  }
+});
+test("hero motion responds to the pointer, pauses and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const canvas = page.locator(".terrain canvas");
+  await expect(canvas).toBeVisible();
+  const pixels = () =>
+    canvas.evaluate((node) => {
+      const c = node as HTMLCanvasElement;
+      const data = c
+        .getContext("2d")!
+        .getImageData(c.width / 2, c.height * 0.64, 32, 32).data;
+      return data.reduce((sum, value, i) => sum + (i % 4 === 1 ? value : 0), 0);
+    });
+  const start = await pixels();
+  await expect.poll(pixels).not.toBe(start);
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.64);
+  await expect.poll(pixels).toBeGreaterThan(32000);
+  await page.getByLabel("Pause background animation").click();
+  const still = await pixels();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+      ),
+  );
+  expect(await pixels()).toEqual(still);
+  await page.getByLabel("Play background animation").click();
+  await expect.poll(pixels).not.toBe(still);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(canvas).toBeHidden();
+  await expect(page.locator(".terrain img")).toBeVisible();
+});
