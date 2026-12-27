@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "vite",
     "build": "bun run resume && vite build",
-    "resume": "([ -n \"$CHROME_PATH\" ] || playwright install --only-shell chromium) && node resume.mjs",
+    "resume": "([ -n \"$CHROME_PATH$VERCEL\" ] || playwright install --only-shell chromium) && node resume.mjs",
     "check": "tsc --noEmit",
     "lint": "oxlint src tests",
     "test": "vitest run",
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@sparticuz/chromium": "^158.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
