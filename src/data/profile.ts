@@ -4,7 +4,7 @@ export const name = "Ar Rifat",
   email = "arrifat1235@gmail.com",
   github = "https://github.com/arrifat346afs";
 export const bio =
-  "I build web and desktop applications with React, TypeScript and Rust. My work ranges from AI-powered image tools to native Linux applications.";
+  "I’m a frontend developer who enjoys building thoughtful web experiences, exploring Linux, and turning everyday problems into open-source solutions.";
 export const experience = [
   {
     role: "Independent Frontend Developer",
