@@ -1,6 +1,8 @@
-import { projects } from "../data/projects";
+import { projects, selectedWork } from "../data/projects";
+import { github } from "../data/profile";
 type Repo = {
   name: string;
+  homepage: string | null;
   fork: boolean;
   language: string | null;
   updated_at: string;
@@ -21,6 +23,71 @@ async function get<T>(path: string): Promise<T> {
   if (!response.ok) throw Error("GitHub unavailable");
   return response.json();
 }
+function webUrl(value: string, base?: string) {
+  const url = URL.parse(value, base);
+  if (
+    !url ||
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password
+  )
+    return null;
+  return url;
+}
+
+function readmePreview(markdown: string, readme: string) {
+  // shortcut: match inline Markdown and HTML screenshots; use a Markdown parser if reference-style images are needed.
+  const images =
+    /!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))[^)\n]*\)|<img\b([^>]+)>/gi;
+  for (const match of markdown.matchAll(images)) {
+    const [, markdownAlt, angleSrc, markdownSrc, attributes] = match;
+    const src =
+      angleSrc ??
+      markdownSrc ??
+      attributes?.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    const alt =
+      markdownAlt ??
+      attributes?.match(/\salt\s*=\s*["']([^"']*)["']/i)?.[1] ??
+      "";
+    if (!src || !/screenshot|workspace|preview|task board/i.test(`${alt} ${src}`))
+      continue;
+    const url = webUrl(
+      src.replaceAll("&amp;", "&").replace(/^\/(?!\/)/, ""),
+      readme,
+    );
+    if (!url) continue;
+    if (url.hostname === "github.com" && url.pathname.includes("/blob/"))
+      url.searchParams.set("raw", "true");
+    return { src: url.href, alt };
+  }
+  return null;
+}
+
+async function loadPreviews() {
+  const owner = new URL(github).pathname;
+  return Promise.all(
+    selectedWork.map(async ({ slug, repo }) => {
+      const readme = `https://raw.githubusercontent.com${owner}/${repo}/HEAD/README.md`;
+      const preview = await fetch(readme, { signal: AbortSignal.timeout(5000) })
+        .then(async (response) =>
+          response.ok ? readmePreview(await response.text(), readme) : null,
+        )
+        .catch(() => null);
+      return { slug, preview };
+    }),
+  );
+}
+
+let previews: ReturnType<typeof loadPreviews> | undefined;
+let previewsExpire = 0;
+export function featuredPreviews() {
+  if (!previews || Date.now() > previewsExpire) {
+    previewsExpire = Date.now() + 900000;
+    previews = loadPreviews();
+  }
+  return previews;
+}
+
 async function load() {
   const user = "users/arrifat346afs/";
   const repos = await get<Repo[]>(user + "repos?sort=updated&per_page=100");
@@ -36,6 +103,7 @@ async function load() {
         : null;
       return {
         name: r.name,
+        homepage: r.homepage ? webUrl(r.homepage)?.href : undefined,
         fork: r.fork,
         language: r.language,
         updated: r.updated_at,

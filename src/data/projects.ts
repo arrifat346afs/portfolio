@@ -49,6 +49,30 @@ export const projects: Project[] = [
     alt: "Image preview, editable keywords and a strip of batch thumbnails",
   },
   {
+    slug: "ordina",
+    story:
+      "I built Ordina to keep tasks, notes, events and bookmarks in one desktop workspace. It saves everything locally, so I can plan my day without creating an account or relying on cloud sync.",
+    icon: "/projects/ordina-icon.webp",
+    name: "Ordina",
+    repo: "Ordina",
+    kind: "Desktop",
+    stack: ["React", "TypeScript", "Tauri", "Rust", "Zustand"],
+    description:
+      "A local-first desktop workspace for tasks, notes, events and bookmarks.",
+    problem:
+      "Planning a day can mean switching between a task board, notes, a calendar and saved links.",
+    work: "I built a task board, a tabbed notes editor, a calendar, a bookmarks view and a Today page for reviewing due tasks and planning time blocks.",
+    architecture:
+      "React renders the workspace, and separate Zustand stores handle tasks, navigation and preferences. Tauri and Rust handle local file storage on the desktop.",
+    decision:
+      "Unchecked items in a note can become Inbox tasks, so an action item can move into the task board without being typed twice.",
+    performance:
+      "Task search and filtering work on local workspace data without a network request.",
+    lesson:
+      "A shared workspace is most useful when the views connect. Today brings due tasks, recent notes and scheduled time blocks into one place.",
+    alt: "Ordina task board showing status columns and the workspace sidebar in dark mode",
+  },
+  {
     slug: "tuxscale",
     story:
       "I could find image upscalers for Linux, but not a video upscaler that fit what I needed. I first built on Upscayl's NCNN backend. I still use it for image processing, and used it as the starting point while I built a video pipeline around extracted frames.",

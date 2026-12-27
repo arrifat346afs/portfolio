@@ -1077,6 +1077,9 @@ h1 {
   transition: transform 0.4s;
   width: 100%;
 }
+.ordina .preview > img[src*="-shadow."] {
+  box-shadow: none;
+}
 .descify .preview {
   background: #ceb3ac url("/projects/silk.webp") center/cover;
   padding: 6% 10%;

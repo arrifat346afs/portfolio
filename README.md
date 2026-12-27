@@ -36,12 +36,14 @@ Without both Gmail settings, the form opens an email draft. The sender and recip
 
 GitHub uses up to 100 recently updated public repositories, primary languages, recent events and latest release asset totals for projects with releases. Forks are listed separately. Downloads count assets, never people. Successful and failed snapshots are cached for 15 minutes per instance. GitHub outages leave static content intact. The feed is client-queried via a server function. No client token is needed.
 
+Homepage project cards use the website set in each repository’s GitHub **About** section. For the preview, add an inline Markdown or HTML image to the default branch’s root `README.md` and label it “Screenshot” or “Preview” in the alt text. Without a matching image or if it fails to load, the card uses its local screenshot. The homepage checks for updates every 15 minutes while open.
+
 ## Editing
 
 - Update profile, work history, skills and contact details in src/data/profile.ts. Project milestones are in the same file. About prose lives in src/routes/about.tsx.
 - Add a Project in src/data/projects.ts. Array order sets the archive order. Projects with a story appear in the same order on the homepage and in the generated résumé. Include an icon for these projects. Add an optional icon path for the app logo. Use the Hobby kind for personal experiments and source for a specific revision or transferred repository. Set release for projects with binaries, live for a working website, and demo only when a matching interaction exists. The listing, detail route, SEO and sitemap use this data.
 - Add public/projects/SLUG.webp and SLUG-sm.webp at approximately 1600 and 800 pixels wide. Use the optional extra key for another full-size image. Include meaningful alternative text. Update public/social.png when the homepage changes.
-- Replace public/resume.pdf with a reviewed PDF at the same path. Alternatively, edit resume.mjs and run `node resume.mjs` with Playwright Chromium available. This overwrites the PDF. The current single-page resume was generated from the brief and project evidence.
+- `bun run build` regenerates `public/resume.pdf` from the same featured project list used on the homepage. Run `bun run resume` to refresh the PDF without building. The generator uses Playwright’s headless Chromium unless `CHROME_PATH` points to an installed Chromium browser.
 - The interactive wireframe in src/components/Terrain.tsx loads when a visitor opens the experiment. The homepage portrait uses public/rifat.webp, an optimized copy of the supplied headshot.
 - Routes follow [TanStack Start conventions](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch). Vite regenerates src/routeTree.gen.ts. Never edit it by hand.
 

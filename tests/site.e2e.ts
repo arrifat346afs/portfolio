@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { projects } from "../src/data/projects";
 const featured = [
   "Descify",
+  "Ordina",
   "TuxScale",
   "Veyra",
   "AppVault",
@@ -15,9 +16,9 @@ test("navigation, keyboard, theme and filtering", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveClass("light");
   await page.getByRole("navigation").getByText("Projects").click();
-  await expect(page.locator(".archive-row:nth-child(-n+5) h2")).toHaveText(
-    featured,
-  );
+  await expect(
+    page.locator(`.archive-row:nth-child(-n+${featured.length}) h2`),
+  ).toHaveText(featured);
   await page.getByRole("button", { name: "Web" }).click();
   await expect(page.locator("article")).toHaveCount(2);
   await page.getByText("Movie Search", { exact: true }).click();
@@ -131,12 +132,51 @@ test("project stacks on hover, keyboard focus and touch", async ({
 });
 
 test("selected work and profile links", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#work h3")).toHaveText(featured);
-  await expect(page.locator('.descify-web a[title="Website"]')).toHaveAttribute(
-    "href",
-    "https://descify-eta.vercel.app/",
+  const preview =
+    "https://raw.githubusercontent.com/example/Ordina/HEAD/board.png";
+  await page.route("**/_serverFn/**", (route) =>
+    route.fulfill({
+      json: {
+        result: {
+          activity: {
+            items: [
+              {
+                name: "Ordina",
+                homepage: "https://ordina.example/",
+                fork: false,
+                updated: "2026-12-27T00:00:00Z",
+              },
+            ],
+            events: [],
+          },
+          previews: [
+            { slug: "ordina", preview: { src: preview, alt: "Task board" } },
+          ],
+        },
+      },
+    }),
   );
+  await page.route(preview, (route) => route.abort());
+  const previewRequest = page.waitForRequest(preview);
+  await page.goto("/");
+  await expect(
+    page.locator("#work").getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("#work h3")).toHaveText(featured);
+  await expect(page.locator('.ordina a[title="Source code"]')).toHaveAttribute(
+    "href",
+    "https://github.com/arrifat346afs/Ordina",
+  );
+  const websites = page.locator('#work a[title="Website"]');
+  await expect(websites).toHaveCount(1);
+  await expect(websites).toHaveAttribute("href", "https://ordina.example/");
+  await page.locator(".ordina .preview img").scrollIntoViewIfNeeded();
+  await previewRequest;
+  await expect(page.locator(".ordina .preview img")).toHaveAttribute(
+    "src",
+    "/projects/ordina.webp",
+  );
+  await page.unroute("**/_serverFn/**");
   await expect(
     page.locator(".intro a", { hasText: "LinkedIn" }),
   ).toHaveAttribute(

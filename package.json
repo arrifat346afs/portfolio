@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "bun run resume && vite build",
+    "resume": "([ -n \"$CHROME_PATH\" ] || playwright install --only-shell chromium) && node resume.mjs",
     "check": "tsc --noEmit",
     "lint": "oxlint src tests",
     "test": "vitest run",

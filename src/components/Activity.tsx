@@ -1,8 +1,3 @@
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from "@tanstack/react-query";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -22,14 +17,6 @@ import {
 import { selectedWork } from "../data/projects";
 import { gitInfo } from "../server/github";
 import { github } from "../data/profile";
-export default function Activity() {
-  const [client] = useState(() => new QueryClient());
-  return (
-    <QueryClientProvider client={client}>
-      <Feed />
-    </QueryClientProvider>
-  );
-}
 
 const actions: Record<string, [string, LucideIcon]> = {
   PublicEvent: ["Made public", Globe],
@@ -56,15 +43,13 @@ const eventTime = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 const pageSize = 3;
-function Feed() {
-  const { data, isPending } = useQuery({
-    queryKey: ["github"],
-    queryFn: () => gitInfo(),
-    staleTime: 900000,
-    retry: false,
-    enabled: typeof window !== "undefined",
-  });
-
+export default function Activity({
+  data,
+  isPending,
+}: {
+  data: Awaited<ReturnType<typeof gitInfo>>["activity"] | undefined;
+  isPending: boolean;
+}) {
   const [fork, setFork] = useState(false);
   const [page, setPage] = useState(0);
   const items = data?.items.filter((r) => r.fork === fork) ?? [];

@@ -1,6 +1,11 @@
 import techIcons from "../assets/tech.svg";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
+import {
   ArrowRight,
   ArrowUpRight,
   Download,
@@ -20,15 +25,39 @@ import { selectedWork, projects } from "../data/projects";
 import { seo } from "../data/seo";
 import Activity from "../components/Activity";
 import { Resources, Stack } from "../components/Projects";
+import { gitInfo } from "../server/github";
 const Terrain = lazy(() =>
   import("../components/Terrain").then((m) => ({ default: m.Terrain })),
 );
 export const Route = createFileRoute("/")({
   head: () => seo("/", "Home"),
-  component: Home,
+  component: HomeRoute,
 });
+function HomeRoute() {
+  const [client] = useState(() => new QueryClient());
+  return (
+    <QueryClientProvider client={client}>
+      <Home />
+    </QueryClientProvider>
+  );
+}
 function Home() {
   const [open, setOpen] = useState(false);
+  const { data, isPending } = useQuery({
+    queryKey: ["github"],
+    queryFn: () => gitInfo(),
+    staleTime: 900000,
+    refetchInterval: 900000,
+    retry: false,
+    enabled: typeof window !== "undefined",
+  });
+  const featured = selectedWork.map((project) => ({
+    project,
+    homepage: data?.activity?.items.find((repo) => repo.name === project.repo)
+      ?.homepage,
+    preview: data?.previews.find(({ slug }) => slug === project.slug)?.preview,
+    localImage: `/projects/${project.slug}.webp`,
+  }));
   return (
     <>
       <section className="wrap intro">
@@ -148,13 +177,13 @@ function Home() {
         <div className="sectionhead">
           <h2>
             <Asterisk aria-hidden="true" />
-            Selected work
+            Projects
           </h2>
           <Link to="/projects">
             All projects <ArrowRight size={17} />
           </Link>
         </div>
-        {selectedWork.map((p, i) => (
+        {featured.map(({ project: p, homepage, preview, localImage }, i) => (
           <motion.article
             key={p.slug}
             className={"chapter " + p.slug}
@@ -186,7 +215,7 @@ function Home() {
               >
                 Read case study <ArrowRight size={16} />
               </Link>
-              <Resources p={p} compact />
+              <Resources p={{ ...p, live: homepage }} compact />
             </div>
             <Link
               className="preview"
@@ -197,19 +226,25 @@ function Home() {
               }
             >
               <img
+                key={preview?.src}
                 loading="lazy"
-                src={"/projects/" + p.slug + ".webp"}
+                src={preview?.src ?? localImage}
                 srcSet={
-                  "/projects/" +
-                  p.slug +
-                  "-sm.webp 800w, /projects/" +
-                  p.slug +
-                  ".webp 1600w"
+                  preview
+                    ? undefined
+                    : `/projects/${p.slug}-sm.webp 800w, ${localImage} 1600w`
                 }
                 sizes="(max-width:760px) 90vw, 610px"
                 width="1600"
                 height="900"
-                alt={p.alt}
+                alt={preview?.alt || p.alt}
+                referrerPolicy="no-referrer"
+                onError={({ currentTarget: image }) => {
+                  if (!preview) return;
+                  if (image.getAttribute("src") === localImage) return;
+                  image.alt = p.alt;
+                  image.src = localImage;
+                }}
               />
               <div className="shot-stack">
                 <Stack p={p} />
@@ -275,7 +310,7 @@ function Home() {
           </Link>
         </div>
       </section>
-      <Activity />
+      <Activity data={data?.activity} isPending={isPending} />
       <section className="wrap farewell">
         <h2>Have something in mind?</h2>
         <Link to="/contact">
