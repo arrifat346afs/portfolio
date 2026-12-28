@@ -13,6 +13,7 @@ test("navigation, keyboard, theme and filtering", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByText("Skip to content")).toBeFocused();
   await page.getByLabel("Toggle theme").click();
+  await expect(page.locator("html")).toHaveClass(/\blight\b/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass("light");
   await page.getByRole("navigation").getByText("Projects").click();
@@ -24,13 +25,78 @@ test("navigation, keyboard, theme and filtering", async ({ page }) => {
   await page.getByText("Movie Search", { exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Movie Search");
 });
-test("mobile menu and tablet layout", async ({ page }) => {
-  for (const width of [375, 820, 1440]) {
-    await page.setViewportSize({ width, height: 850 });
+
+test("theme reveals in both directions and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const root = page.locator("html");
+  const toggle = page.getByRole("button", { name: "Toggle theme" });
+  for (const theme of ["light", "dark"]) {
+    await toggle.focus();
+    await toggle.press("Enter");
+    await expect
+      .poll(() =>
+        root.evaluate(
+          (element) =>
+            getComputedStyle(element, "::view-transition-new(root)")
+              .animationName,
+        ),
+      )
+      .toBe("theme-circle");
+    await expect(root).not.toHaveClass(/\btheme-reveal\b/);
+    await expect
+      .poll(() => page.evaluate(() => localStorage.theme))
+      .toBe(theme);
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toggle.click();
+  await expect(root).toHaveClass("light");
+});
+test("phone hero fits the portrait and actions; navigation works at mobile and tablet widths", async ({
+  page,
+}) => {
+  const phoneWidths = [320, 375, 390, 430];
+  for (const width of [...phoneWidths, 768, 820, 1024, 1440, 1920]) {
+    const phone = phoneWidths.includes(width);
+    await page.setViewportSize({ width, height: phone ? 670 : 850 });
     await page.goto("/");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
       .toBe(width);
+    if (phone) {
+      const hero = page.locator(".folio-hero");
+      const primary = hero.getByRole("link", { name: "Explore my work" });
+      const resume = hero.getByRole("link", { name: "View résumé" });
+      const portrait = hero.getByRole("img", { name: /blue checked shirt/ });
+      const heading = hero.getByRole("heading", { level: 1 });
+      await expect(portrait).toBeInViewport({ ratio: 1 });
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect(
+        hero.getByText(/Frontend engineer.*open-source builder/),
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        page.getByRole("heading", { name: "Selected work." }),
+      ).toBeInViewport({ ratio: 1 });
+
+      const [nameBox, portraitBox] = await Promise.all([
+        heading.boundingBox(),
+        portrait.boundingBox(),
+      ]);
+      expect(portraitBox!.x).toBeGreaterThanOrEqual(
+        nameBox!.x + nameBox!.width,
+      );
+      expect(portraitBox!.y).toBeLessThan(nameBox!.y + nameBox!.height);
+      await expect(primary).toBeInViewport({ ratio: 1 });
+      await expect(resume).toBeInViewport({ ratio: 1 });
+      const [primaryBounds, resumeBounds] = await Promise.all([
+        primary.boundingBox(),
+        resume.boundingBox(),
+      ]);
+      expect(Math.abs(primaryBounds!.y - resumeBounds!.y)).toBeLessThan(1);
+    }
     if (width === 375) {
       await page.getByLabel("Toggle navigation").click();
       await page.getByRole("navigation").getByText("About").click();
@@ -38,13 +104,71 @@ test("mobile menu and tablet layout", async ({ page }) => {
     }
   }
 });
-test("contact validation and resume download", async ({ page }) => {
+test("hero, project filters and About use the same filled and outline actions", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const appearance = (element: Element) => {
+    const style = getComputedStyle(element);
+    return {
+      background: style.backgroundColor,
+      border: style.borderTopColor,
+      radius: style.borderRadius,
+      height: style.minBlockSize,
+      padding: style.paddingInlineStart,
+      font: style.fontSize,
+    };
+  };
+
+  await page.goto("/");
+  const hero = page.locator(".folio-hero");
+  const primary = await hero
+    .getByRole("link", { name: "Explore my work" })
+    .evaluate(appearance);
+  const outline = await hero
+    .getByRole("link", { name: "View résumé" })
+    .evaluate(appearance);
+
+  await page.goto("/projects");
+  const all = page.getByRole("button", { name: "All", exact: true });
+  const web = page.getByRole("button", { name: "Web", exact: true });
+  expect(await all.evaluate(appearance)).toEqual(primary);
+  expect(await web.evaluate(appearance)).toEqual(outline);
+  await web.press("Enter");
+  await expect(web).toHaveAttribute("aria-pressed", "true");
+  expect(await web.evaluate(appearance)).toEqual(primary);
+  expect(await all.evaluate(appearance)).toEqual(outline);
+
+  await page.goto("/about");
+  expect(
+    await page.getByRole("link", { name: "View résumé" }).evaluate(appearance),
+  ).toEqual(outline);
+  const contact = page.getByRole("link", { name: "Get in touch" });
+  expect(await contact.evaluate(appearance)).toEqual(primary);
+  await expect
+    .poll(() =>
+      page
+        .locator('img[src="/workstation.svg"]')
+        .evaluate(
+          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+        ),
+    )
+    .toBe(true);
+  await contact.press("Enter");
+  await expect(page).toHaveURL(/\/contact$/);
+});
+
+test("contact validation and resume download", async ({ page, request }) => {
   await page.goto("/contact");
   await page
     .getByRole("button", { name: /Open email draft|Send message/ })
     .click();
   await expect(page.getByText("Enter a valid email")).toBeVisible();
   await page.goto("/resume");
+  const pdf = await request.get("/resume.pdf");
+  expect(pdf.ok()).toBe(true);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   const download = page.waitForEvent("download");
   await page.getByText("Download resume").click();
   expect((await download).suggestedFilename()).toBe("resume.pdf");
@@ -103,22 +227,24 @@ test("gallery and demos", async ({ page }) => {
     }
   }
 });
-test("project stacks on hover, keyboard focus and touch", async ({
+test("selected projects support keyboard and touch navigation", async ({
   page,
   browser,
 }) => {
   await page.goto("/");
-  const card = page.locator(".chapter").first();
-  const stack = card.locator(".shot-stack");
-  await expect(stack).toHaveCSS("opacity", "0");
-  await card.locator(".preview").hover();
-  await expect(stack).toHaveCSS("opacity", "1");
-  await page.mouse.move(0, 0);
-  await expect(stack).toHaveCSS("opacity", "0");
-  await card.locator(".preview").focus();
-  await expect(stack).toHaveCSS("opacity", "1");
+  const preview = page.getByRole("link", {
+    name: "Descify case study preview",
+  });
+  await preview.focus();
+  await expect(preview).toBeFocused();
+  await preview.press("Enter");
+  await expect(page).toHaveURL(/projects\/descify$/);
+  await page.getByRole("link", { name: /Next case study Ordina/ }).click();
+  await expect(page).toHaveURL(/projects\/ordina$/);
+
   const mobile = await browser.newPage({
     hasTouch: true,
+    isMobile: true,
     viewport: { width: 375, height: 800 },
   });
   await mobile.goto("/projects");
@@ -127,7 +253,17 @@ test("project stacks on hover, keyboard focus and touch", async ({
   await expect(mobile.getByText("QML")).toBeVisible();
   await expect(mobile.getByText("Luau")).toBeVisible();
   await mobile.goto("/");
-  await expect(mobile.locator(".shot-stack").first()).toHaveCSS("opacity", "1");
+  await mobile.getByRole("link", { name: "Ordina case study preview" }).tap();
+  await expect(
+    mobile.getByRole("heading", { name: "Ordina", level: 1 }),
+  ).toBeVisible();
+  await mobile
+    .getByRole("button", { name: /enlarge screenshot/i })
+    .first()
+    .tap();
+  await expect(mobile.getByRole("dialog")).toBeVisible();
+  await mobile.getByRole("button", { name: "Close screenshot" }).tap();
+  await expect(mobile.getByRole("dialog")).toBeHidden();
   await mobile.close();
 });
 
@@ -145,6 +281,17 @@ test("selected work and profile links", async ({ page }) => {
                 homepage: "https://ordina.example/",
                 fork: false,
                 updated: "2026-12-27T00:00:00Z",
+                stars: 0,
+                forks: 0,
+              },
+              {
+                name: "Descify",
+                fork: false,
+                updated: "2026-12-27T00:00:00Z",
+                tag: "v3",
+                downloads: 2345,
+                stars: 0,
+                forks: 0,
               },
             ],
             events: [],
@@ -160,25 +307,48 @@ test("selected work and profile links", async ({ page }) => {
   const previewRequest = page.waitForRequest(preview);
   await page.goto("/");
   await expect(
-    page.locator("#work").getByRole("heading", { name: "Projects", exact: true }),
+    page
+      .locator("#work")
+      .getByRole("heading", { name: "Selected work.", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("#work h3")).toHaveText(featured);
+  await expect(page.locator("#work article h3")).toHaveText([
+    "Descify",
+    "Ordina",
+    "Descify Website",
+  ]);
+  await expect(
+    page.getByRole("link", { name: "Explore my work" }),
+  ).toHaveAttribute("href", "#work");
+  await expect(
+    page.getByRole("link", { name: /SystemPulse.*Shell widget/ }),
+  ).toHaveAttribute("href", "/projects/systempulse");
   await expect(page.locator('.ordina a[title="Source code"]')).toHaveAttribute(
     "href",
     "https://github.com/arrifat346afs/Ordina",
   );
-  const websites = page.locator('#work a[title="Website"]');
-  await expect(websites).toHaveCount(1);
-  await expect(websites).toHaveAttribute("href", "https://ordina.example/");
-  await page.locator(".ordina .preview img").scrollIntoViewIfNeeded();
-  await previewRequest;
-  await expect(page.locator(".ordina .preview img")).toHaveAttribute(
-    "src",
-    "/projects/ordina.webp",
+  await expect(page.locator('.ordina a[title="Website"]')).toHaveAttribute(
+    "href",
+    "https://ordina.example/",
   );
+  await expect(page.locator('.descify a[title="Website"]')).toHaveAttribute(
+    "href",
+    "https://descify-eta.vercel.app/",
+  );
+  const ordinaImg = page
+    .getByRole("link", { name: "Ordina case study preview" })
+    .locator("img");
+  await ordinaImg.scrollIntoViewIfNeeded();
+  await previewRequest;
+  await expect(ordinaImg).toHaveAttribute("src", "/projects/ordina.webp");
+  await expect(page.getByText("2,345 latest-release downloads")).toBeVisible();
+  await expect(page.getByText("Recent activity", { exact: true })).toBeHidden();
+  await page.getByText("Browse repositories and recent activity").click();
+  await expect(page.getByText("No recent activity to show.")).toBeVisible();
   await page.unroute("**/_serverFn/**");
   await expect(
-    page.locator(".intro a", { hasText: "LinkedIn" }),
+    page
+      .locator(".folio-hero")
+      .getByRole("link", { name: "LinkedIn", exact: true }),
   ).toHaveAttribute(
     "href",
     "https://www.linkedin.com/in/abdur-rahman-rifat-429797272/",
@@ -186,9 +356,56 @@ test("selected work and profile links", async ({ page }) => {
   await page.getByRole("link", { name: "Get in touch" }).click();
   await expect(page).toHaveURL(/contact$/);
   await page.getByRole("link", { name: "Rifat home" }).click();
-  await page.getByRole("link", { name: "Résumé", exact: true }).click();
+  await page
+    .locator(".folio-hero")
+    .getByRole("link", { name: "View résumé" })
+    .click();
   await expect(page).toHaveURL(/resume$/);
 });
+test("Ordina simulation imports only unchecked checklist items", async ({
+  page,
+}) => {
+  await page.goto("/projects/ordina");
+  const simulation = page.getByRole("region", {
+    name: "Turn checklist items into tasks",
+  });
+  const items = await simulation.getByRole("checkbox").all();
+  const send = simulation.getByRole("button", {
+    name: "Send unchecked items to Inbox",
+  });
+  for (const item of items) await item.check();
+  await expect(send).toBeDisabled();
+  const label = await items[1].evaluate((node) =>
+    (node as HTMLInputElement).labels?.[0]?.textContent?.trim(),
+  );
+  await items[1].uncheck();
+  await send.press("Enter");
+  await expect(simulation.getByRole("listitem")).toHaveText(label!);
+  await simulation.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(simulation.getByText("No imported tasks yet.")).toBeVisible();
+});
+
+test("GitHub keeps selected source links when live data is unavailable", async ({
+  page,
+}) => {
+  await page.route("**/_serverFn/**", (route) =>
+    route.fulfill({
+      json: { result: { activity: null, previews: [] } },
+    }),
+  );
+  await page.goto("/#github");
+  const section = page.locator("#github");
+  await expect(section.getByRole("status")).toHaveText(
+    /Live GitHub data is unavailable/,
+  );
+  await expect(
+    section.getByRole("link", { name: "Descify", exact: true }),
+  ).toHaveAttribute("href", "https://github.com/arrifat346afs/Descify");
+  await expect(
+    section.getByText("Browse repositories and recent activity"),
+  ).toHaveCount(0);
+});
+
 test("wireframe experiment responds to the pointer, pauses and respects reduced motion", async ({
   page,
 }) => {

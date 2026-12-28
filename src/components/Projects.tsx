@@ -1,9 +1,30 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CodeXml, Download, Globe } from "lucide-react";
-
+import type { ReactNode } from "react";
 import { github } from "../data/profile";
 import type { Project } from "../data/projects";
 import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+
+function ResourceLink({
+  href,
+  title,
+  compact,
+  children,
+}: {
+  href: string;
+  title: string;
+  compact: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Button asChild variant="link" size={compact ? "icon" : "sm"}>
+      <a href={href} title={title}>
+        {children}
+      </a>
+    </Button>
+  );
+}
 export function Resources({
   p,
   compact = false,
@@ -13,32 +34,37 @@ export function Resources({
 }) {
   return (
     <div className="links">
-      <a title="Source code" href={p.source ?? github + "/" + p.repo}>
-        <CodeXml />
-        <span className={compact ? "sr-only" : ""}>Source</span>
-      </a>
+      <ResourceLink
+        title="Source code"
+        href={p.source ?? github + "/" + p.repo}
+        compact={compact}
+      >
+        <CodeXml size={18} />
+        <span className={compact ? "sr-only" : undefined}>Source</span>
+      </ResourceLink>
       {p.live && (
-        <a title="Website" href={p.live}>
+        <ResourceLink title="Website" href={p.live} compact={compact}>
           {compact ? (
             <>
-              <Globe />
+              <Globe size={18} />
               <span className="sr-only">Website</span>
             </>
           ) : (
             <>
-              Website <ArrowUpRight />
+              Website <ArrowUpRight size={18} />
             </>
           )}
-        </a>
+        </ResourceLink>
       )}
       {p.release && (
-        <a
+        <ResourceLink
           title="Latest release"
           href={github + "/" + p.repo + "/releases/latest"}
+          compact={compact}
         >
-          <Download />
-          <span className={compact ? "sr-only" : ""}>Release</span>
-        </a>
+          <Download size={18} />
+          <span className={compact ? "sr-only" : undefined}>Release</span>
+        </ResourceLink>
       )}
     </div>
   );

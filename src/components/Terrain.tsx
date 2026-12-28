@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { Button } from "./ui/button";
 
 // The same peaks and perspective as the static terrain, in a 900 × 550 view.
 const peaks = [
@@ -214,7 +215,9 @@ export function Terrain() {
         <b>+</b>
         <b>+</b>
       </div>
-      <button
+      <Button
+        variant="outline"
+        size="icon"
         className="terrain-toggle"
         aria-label={
           paused ? "Play background animation" : "Pause background animation"
@@ -225,7 +228,7 @@ export function Terrain() {
         }}
       >
         {paused ? <Play size={15} /> : <Pause size={15} />}
-      </button>
+      </Button>
     </>
   );
 }

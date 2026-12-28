@@ -1,4 +1,4 @@
-# Ar Rifat — portfolio
+# Abdur Rahman Rifat — portfolio
 
 Server-rendered React and strict TypeScript with TanStack Start, Router, Query and Form. The UI uses Tailwind, an adapted shadcn/ui Badge, Radix Dialog, Motion, Lucide and self-hosted Geist, Instrument Serif and Caveat fonts. Zod validates contact requests. Bun manages dependencies and scripts.
 
@@ -40,12 +40,13 @@ Homepage project cards use the website set in each repository’s GitHub **About
 
 ## Editing
 
-- Update profile, work history, skills and contact details in src/data/profile.ts. Project milestones are in the same file. About prose lives in src/routes/about.tsx.
+- Update profile, work history, skills and contact details in `src/data/profile.ts`. Project milestones are in the same file. About prose lives in `src/routes/about/route.tsx`.
 - Add a Project in src/data/projects.ts. Array order sets the archive order. Projects with a story appear in the same order on the homepage and in the generated résumé. Include an icon for these projects. Add an optional icon path for the app logo. Use the Hobby kind for personal experiments and source for a specific revision or transferred repository. Set release for projects with binaries, live for a working website, and demo only when a matching interaction exists. The listing, detail route, SEO and sitemap use this data.
 - Add public/projects/SLUG.webp and SLUG-sm.webp at approximately 1600 and 800 pixels wide. Use the optional extra key for another full-size image. Include meaningful alternative text. Update public/social.png when the homepage changes.
-- `bun run build` regenerates `public/resume.pdf` from the same featured project list used on the homepage. Run `bun run resume` to refresh the PDF without building. Vercel uses bundled Chromium with its Linux libraries; local builds use Playwright’s headless Chromium. `CHROME_PATH` overrides either.
+- `/resume.pdf` is a server route. It renders the PDF on the first request in a server instance using `src/server/resume.server.tsx`, then reuses those bytes for later requests. Edit `src/data/profile.ts` or `src/data/projects.ts`; the running dev server picks up the changes, and production picks them up with the next deployment. The `/resume` preview and download use the same URL.
 - The interactive wireframe in src/components/Terrain.tsx loads when a visitor opens the experiment. The homepage portrait uses public/rifat.webp, an optimized copy of the supplied headshot.
-- Routes follow [TanStack Start conventions](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch). Vite regenerates src/routeTree.gen.ts. Never edit it by hand.
+- Route folders live in `src/routes/`. For a new page such as `/example`, add `src/routes/example/route.tsx` and export `Route` with `createFileRoute("/example")`. `index.tsx` is a folder’s index page (for example, `projects/index.tsx`), and `$slug` is a dynamic segment (`projects/$slug/route.tsx`). TanStack generates `src/routeTree.gen.ts` during dev and builds.
+- Shared UI lives in `src/components/`, including `Header.tsx`, `Footer.tsx`, `FeaturedProjects.tsx` for homepage cards, and `ProjectArchive.tsx` for the filterable listing.
 
 ## Verification
 
@@ -58,7 +59,7 @@ bunx playwright install chromium
 bun run e2e
 ```
 
-Alternatively set CHROME_PATH to an existing Chromium executable for Playwright and the resume script. The browser suite starts the local production build on port 3100 or uses one already running there. Stop an old process before testing a new build. Tests cover internal links, 404s, keyboard use, mobile navigation, filters, theme persistence, the PDF download, form errors, mail limits, GitHub failures and release counts, galleries and all demos. Five Vitest/Testing Library tests and eight Playwright tests passed. TypeScript, Oxlint, local Node and Vercel builds passed.
+Alternatively set CHROME_PATH to an existing Chromium executable for Playwright. The browser suite starts the local production build on port 3100 or uses one already running there. Stop an old process before testing a new build. Tests cover internal links, 404s, keyboard use, mobile navigation, filters, theme persistence, the PDF download, form errors, mail limits, GitHub failures and release counts, galleries and all demos.
 
 Lighthouse 13.9.1 ran against the local production homepage in headless Chrome on 2026-12-23, using default mobile simulation and the desktop preset. GitHub was rate limited during development. These are single lab runs and do not establish field performance or full WCAG conformance.
 

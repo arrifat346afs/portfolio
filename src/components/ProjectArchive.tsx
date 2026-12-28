@@ -1,18 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ProjectIndex } from "../components/Projects";
 import { projects } from "../data/projects";
-import { seo } from "../data/seo";
-export const Route = createFileRoute("/projects/")({
-  component: Projects,
-  head: () =>
-    seo(
-      "/projects",
-      "Projects",
-      "Explore open-source React applications, AI image tools and Linux desktop software by Ar Rifat.",
-    ),
-});
-function Projects() {
+import { ProjectIndex } from "./Projects";
+import { Button } from "./ui/button";
+
+export default function ProjectArchive() {
   const [filter, set] = useState("All");
   return (
     <div className="wrap page">
@@ -20,14 +11,14 @@ function Projects() {
       <h1>Projects</h1>
       <div className="actions my-8">
         {["All", "Desktop", "Web", "Hobby"].map((f) => (
-          <button
+          <Button
             key={f}
+            variant={filter === f ? "default" : "outline"}
             aria-pressed={filter === f}
-            className={"btn " + (filter === f ? "primary" : "")}
             onClick={() => set(f)}
           >
             {f}
-          </button>
+          </Button>
         ))}
       </div>
       <ProjectIndex

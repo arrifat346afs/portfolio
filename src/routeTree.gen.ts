@@ -10,32 +10,38 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as ResumeRouteImport } from './routes/resume'
+import { Route as AboutRouteRouteImport } from './routes/about/route'
+import { Route as ContactRouteRouteImport } from './routes/contact/route'
+import { Route as ResumeRouteRouteImport } from './routes/resume/route'
+import { Route as ResumeDotpdfRouteRouteImport } from './routes/resume[.]pdf/route'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
-import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
+import { Route as ProjectsSlugRouteRouteImport } from './routes/projects/$slug/route'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
+const AboutRouteRoute = AboutRouteRouteImport.update({
   id: '/about',
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContactRoute = ContactRouteImport.update({
+const ContactRouteRoute = ContactRouteRouteImport.update({
   id: '/contact',
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResumeRoute = ResumeRouteImport.update({
+const ResumeRouteRoute = ResumeRouteRouteImport.update({
   id: '/resume',
   path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeDotpdfRouteRoute = ResumeDotpdfRouteRouteImport.update({
+  id: '/resume.pdf',
+  path: '/resume.pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -53,7 +59,7 @@ const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   path: '/projects/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+const ProjectsSlugRouteRoute = ProjectsSlugRouteRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
@@ -61,33 +67,36 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/contact': typeof ContactRoute
-  '/resume': typeof ResumeRoute
+  '/about': typeof AboutRouteRoute
+  '/contact': typeof ContactRouteRoute
+  '/resume': typeof ResumeRouteRoute
+  '/resume.pdf': typeof ResumeDotpdfRouteRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRouteRoute
   '/projects/': typeof ProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/contact': typeof ContactRoute
-  '/resume': typeof ResumeRoute
+  '/about': typeof AboutRouteRoute
+  '/contact': typeof ContactRouteRoute
+  '/resume': typeof ResumeRouteRoute
+  '/resume.pdf': typeof ResumeDotpdfRouteRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRouteRoute
   '/projects': typeof ProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/contact': typeof ContactRoute
-  '/resume': typeof ResumeRoute
+  '/about': typeof AboutRouteRoute
+  '/contact': typeof ContactRouteRoute
+  '/resume': typeof ResumeRouteRoute
+  '/resume.pdf': typeof ResumeDotpdfRouteRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRouteRoute
   '/projects/': typeof ProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/resume'
+    | '/resume.pdf'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/projects/$slug'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/resume'
+    | '/resume.pdf'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/projects/$slug'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/resume'
+    | '/resume.pdf'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/projects/$slug'
@@ -125,12 +137,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  ContactRoute: typeof ContactRoute
-  ResumeRoute: typeof ResumeRoute
+  AboutRouteRoute: typeof AboutRouteRoute
+  ContactRouteRoute: typeof ContactRouteRoute
+  ResumeRouteRoute: typeof ResumeRouteRoute
+  ResumeDotpdfRouteRoute: typeof ResumeDotpdfRouteRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ProjectsSlugRoute: typeof ProjectsSlugRoute
+  ProjectsSlugRouteRoute: typeof ProjectsSlugRouteRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
 }
 
@@ -147,21 +160,28 @@ declare module '@tanstack/react-router' {
       id: '/about'
       path: '/about'
       fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+      preLoaderRoute: typeof AboutRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
+      preLoaderRoute: typeof ContactRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resume': {
       id: '/resume'
       path: '/resume'
       fullPath: '/resume'
-      preLoaderRoute: typeof ResumeRouteImport
+      preLoaderRoute: typeof ResumeRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume.pdf': {
+      id: '/resume.pdf'
+      path: '/resume.pdf'
+      fullPath: '/resume.pdf'
+      preLoaderRoute: typeof ResumeDotpdfRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -189,7 +209,7 @@ declare module '@tanstack/react-router' {
       id: '/projects/$slug'
       path: '/projects/$slug'
       fullPath: '/projects/$slug'
-      preLoaderRoute: typeof ProjectsSlugRouteImport
+      preLoaderRoute: typeof ProjectsSlugRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -197,12 +217,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  ContactRoute: ContactRoute,
-  ResumeRoute: ResumeRoute,
+  AboutRouteRoute: AboutRouteRoute,
+  ContactRouteRoute: ContactRouteRoute,
+  ResumeRouteRoute: ResumeRouteRoute,
+  ResumeDotpdfRouteRoute: ResumeDotpdfRouteRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ProjectsSlugRoute: ProjectsSlugRoute,
+  ProjectsSlugRouteRoute: ProjectsSlugRouteRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
 }
 export const routeTree = rootRouteImport

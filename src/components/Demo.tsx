@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Project } from "../data/projects";
+import { Button } from "./ui/button";
 export default function Demo({ type }: { type: Project["demo"] }) {
   return (
     <section className="section">
@@ -48,18 +49,19 @@ function Metadata() {
       </p>
       <div className="flex gap-4 mb-6">
         {files.map((f, i) => (
-          <button
+          <Button
             key={f.id}
+            variant="ghost"
             aria-pressed={index === i}
-            className="aria-pressed:ring-2 rounded-md overflow-hidden"
+            className="min-w-0 w-36 overflow-hidden aria-pressed:ring-2 [--button-padding:0] [--button-radius:var(--radius-sm)]"
             onClick={() => select(i)}
           >
             <img
-              className="w-36 h-24 object-cover"
+              className="w-full h-24 object-cover"
               src={"/projects/" + f.id + ".webp"}
               alt={f.id === "lab" ? "Microscope" : "Pink fabric"}
             />
-          </button>
+          </Button>
         ))}
       </div>
       {(["title", "keywords"] as const).map((k) => (
@@ -77,13 +79,14 @@ function Metadata() {
           />
         </label>
       ))}
-      <a
-        className="btn"
-        download="metadata.csv"
-        href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}
-      >
-        Export CSV
-      </a>
+      <Button asChild variant="outline">
+        <a
+          download="metadata.csv"
+          href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}
+        >
+          Export CSV
+        </a>
+      </Button>
     </>
   );
 }
@@ -162,14 +165,14 @@ function Catalog() {
         return (
           <div className="flex justify-between items-center mt-4" key={n}>
             {n}
-            <button
-              className="btn"
+            <Button
+              variant="outline"
               onClick={() =>
                 set(on ? installed.filter((x) => x !== n) : [...installed, n])
               }
             >
               {on ? "Remove" : "Install"}
-            </button>
+            </Button>
           </div>
         );
       })}

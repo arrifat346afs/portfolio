@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
-import { enabled, fields, send } from "../server/api";
-import { email } from "../data/profile";
-import { seo } from "../data/seo";
+import { Button } from "../../components/ui/button";
+import { enabled, fields, send } from "../../server/api";
+import { email, name } from "../../data/profile";
+import { seo } from "../../data/seo";
 export const Route = createFileRoute("/contact")({
   loader: () => enabled(),
   component: Contact,
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/contact")({
     seo(
       "/contact",
       "Contact",
-      "Contact Ar Rifat about remote React and frontend engineering opportunities.",
+      `Contact ${name} about remote React and frontend engineering opportunities.`,
     ),
 });
 function Contact() {
@@ -59,8 +60,8 @@ function Contact() {
         <a className="accent" href={"mailto:" + email}>
           {email}
         </a>
-        <button
-          className="btn"
+        <Button
+          variant="outline"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(email);
@@ -71,7 +72,7 @@ function Contact() {
           }}
         >
           {copy}
-        </button>
+        </Button>
       </div>
       {!configured && (
         <p>This form opens a draft in your email app. Send it from there.</p>
@@ -129,13 +130,13 @@ function Contact() {
         ))}
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(busy) => (
-            <button className="btn primary" disabled={busy}>
+            <Button type="submit" loading={busy}>
               {busy
                 ? "Sending…"
                 : configured
                   ? "Send message"
                   : "Open email draft"}
-            </button>
+            </Button>
           )}
         </form.Subscribe>
         <p role="status">{status}</p>

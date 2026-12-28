@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, MapPin } from "lucide-react";
 
-import { experience, milestones, name, skills } from "../data/profile";
-import { seo } from "../data/seo";
+import { Button } from "../../components/ui/button";
+import { experience, milestones, name, skills } from "../../data/profile";
+import { seo } from "../../data/seo";
 
 export const Route = createFileRoute("/about")({
   head: () =>
@@ -49,14 +50,18 @@ function About() {
             TypeScript.
           </p>
           <div className="actions mt-7">
-            <Link to="/resume" className="btn primary">
-              <FileText />
-              View résumé
-            </Link>
-            <Link to="/contact" className="btn">
-              Get in touch
-              <ArrowUpRight />
-            </Link>
+            <Button asChild variant="outline">
+              <Link to="/resume">
+                <FileText size={18} aria-hidden="true" />
+                View résumé
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/contact">
+                Get in touch
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
         </div>
         <img
@@ -64,6 +69,7 @@ function About() {
           width="460"
           height="340"
           src="/workstation.svg"
+          fetchPriority="high"
           alt=""
         />
       </section>

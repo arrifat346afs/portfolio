@@ -4,10 +4,14 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   plugins: [
     tailwind(),
     tanstackStart(),
-    nitro({ compressPublicAssets: true }),
+    nitro({
+      compressPublicAssets: true,
+      traceDeps: ["pdfkit*"], // Keep PDFKit's runtime-loaded font files with the package.
+    }),
     react(),
   ],
 });
