@@ -16,7 +16,7 @@ Open http://localhost:3000. All content and demos work without credentials. The 
 
 ## Production and Vercel
 
-Set VITE_SITE_URL to the final HTTPS origin without a path before building. It supplies canonicals, social images, structured data and the sitemap. Only public values belong in VITE_ variables.
+Production builds use `https://www.arrifat.dev` from `vite.config.ts` for canonicals, social images, structured data, the sitemap and robots.txt. No Vercel site URL variable is required. `VITE_SITE_URL` only overrides the local development origin; remove any old Production setting for it in Vercel.
 
 ```sh
 bun run build
@@ -27,7 +27,6 @@ For Vercel, import the repository root with the TanStack Start preset, Bun insta
 
 | Variable | Purpose |
 | --- | --- |
-| VITE_SITE_URL | Public production origin |
 | GITHUB_TOKEN | Optional server token with public read access only |
 | GMAIL_USER | Gmail address used to send and receive contact messages |
 | GMAIL_APP_PASSWORD | Google App Password, available when 2-Step Verification is enabled |

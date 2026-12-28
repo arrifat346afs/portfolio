@@ -1,7 +1,6 @@
 import { name, github, linkedin, bio } from "./profile";
-export const origin = (
-  import.meta.env.VITE_SITE_URL || "http://localhost:3000"
-).replace(/\/$/, "");
+import { siteOrigin } from "./site";
+
 export function seo(
   path: string,
   label: string,
@@ -12,7 +11,7 @@ export function seo(
     path === "/"
       ? name + " — Frontend Engineer | React & TypeScript"
       : label + " — " + name;
-  const url = origin + path;
+  const url = siteOrigin + path;
   return {
     meta: [
       { title },
@@ -20,7 +19,7 @@ export function seo(
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:url", content: url },
-      { property: "og:image", content: origin + image },
+      { property: "og:image", content: siteOrigin + image },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,7 +41,7 @@ export function seo(
                 "@type": "Person",
                 name,
                 jobTitle: "Frontend Engineer",
-                url: origin,
+                url: siteOrigin,
                 sameAs: [github, linkedin],
               }),
         }),

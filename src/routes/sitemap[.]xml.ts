@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { origin } from "../data/seo";
+import { siteOrigin } from "../data/site";
 import { projects } from "../data/projects";
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               "/contact",
               ...projects.map((p) => "/projects/" + p.slug),
             ]
-              .map((p) => "<url><loc>" + origin + p + "</loc></url>")
+              .map((p) => "<url><loc>" + siteOrigin + p + "</loc></url>")
               .join("") +
             "</urlset>",
           { headers: { "Content-Type": "application/xml" } },
