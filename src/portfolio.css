@@ -377,8 +377,9 @@
   border-radius: 5px;
   background: #101114;
   box-shadow:
-    0 12px 38px #34202170,
-    0 0 0 1px #35242340;
+    0 0 0 1px #35242340,
+    0 4px 10px -2px #29171b70,
+    0 clamp(5px, 1.6vw, 20px) 38px -8px #342021a0;
 }
 .folio-flagship-stage .folio-project-image img {
   border-radius: inherit;

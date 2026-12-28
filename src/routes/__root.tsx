@@ -6,11 +6,16 @@ import {
   Outlet,
   useLocation,
 } from "@tanstack/react-router";
+import SplashCursor from '@/components/SplashCursor';
 import { LazyMotion, MotionConfig } from "motion/react";
 import Footer from "../components/Footer";
 import Header, { brandIcon } from "../components/Header";
 import { Button } from "../components/ui/button";
 import "../style.css";
+
+
+
+
 const features = () => import("../components/animation").then((m) => m.default);
 export const Route = createRootRoute({
   head: () => ({
@@ -64,6 +69,23 @@ function Layout() {
         </a>
         <Header />
         <main id="main" key={path}>
+          <SplashCursor
+            colors={['#BDCEF0']}
+            rainbow={false}
+            size={1}
+            force={1}
+            swirl={3}
+            trail={1}
+            clickSplash
+            colorSpeed={1}
+            intensity={1}
+            momentum={1}
+            shading={1}
+            glow={0}
+            quality="high"
+            intro
+            contained={false}
+          />
           <Outlet />
         </main>
         <Footer />
