@@ -6,15 +6,13 @@ import {
   Outlet,
   useLocation,
 } from "@tanstack/react-router";
+import { Analytics } from "@vercel/analytics/react";
 import SplashCursor from '@/components/SplashCursor';
 import { LazyMotion, MotionConfig } from "motion/react";
 import Footer from "../components/Footer";
 import Header, { brandIcon } from "../components/Header";
 import { Button } from "../components/ui/button";
 import "../style.css";
-import { Analytics } from "@vercel/analytics/next"
-
-
 
 const features = () => import("../components/animation").then((m) => m.default);
 export const Route = createRootRoute({
@@ -87,9 +85,9 @@ function Layout() {
             contained={false}
           />
           <Outlet />
-          <Analytics />
         </main>
         <Footer />
+        <Analytics />
       </MotionConfig>
     </LazyMotion>
   );
