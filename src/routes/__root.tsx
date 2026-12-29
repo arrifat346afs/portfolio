@@ -12,7 +12,7 @@ import Footer from "../components/Footer";
 import Header, { brandIcon } from "../components/Header";
 import { Button } from "../components/ui/button";
 import "../style.css";
-
+import { Analytics } from "@vercel/analytics/next"
 
 
 
@@ -87,6 +87,7 @@ function Layout() {
             contained={false}
           />
           <Outlet />
+          <Analytics />
         </main>
         <Footer />
       </MotionConfig>
