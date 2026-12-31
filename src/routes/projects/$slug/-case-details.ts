@@ -17,8 +17,8 @@ export const caseDetails: Partial<
 > = {
   descify: {
     capture: {
-      width: 1600,
-      height: 878,
+      width: 1779,
+      height: 1090,
       label: "Batch editor",
       caption:
         "An image stays next to its metadata while the rest of the batch is visible below.",

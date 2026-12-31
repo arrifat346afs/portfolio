@@ -373,15 +373,14 @@
   transition: transform 320ms ease;
 }
 .folio-flagship-stage .folio-project-image {
-  aspect-ratio: 1600 / 878;
   border-radius: 5px;
-  background: #101114;
   box-shadow:
     0 0 0 1px #35242340,
     0 4px 10px -2px #29171b70,
     0 clamp(5px, 1.6vw, 20px) 38px -8px #342021a0;
 }
 .folio-flagship-stage .folio-project-image img {
+  height: auto;
   border-radius: inherit;
 }
 .folio-image-arrow {
@@ -1110,10 +1109,6 @@
   .folio-flagship-stage {
     padding: 5px;
     background-image: none;
-  }
-  .folio-flagship-stage .folio-project-image,
-  .descify-web .folio-project-image {
-    aspect-ratio: 16 / 9;
   }
   .folio-pair {
     margin-top: 25px;

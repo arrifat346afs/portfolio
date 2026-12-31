@@ -19,7 +19,7 @@ const [descify, ordina, descifyWeb, ...collection] = [
 ].map((slug) => projects.find((project) => project.slug === slug)!);
 
 const captureSize: Record<string, readonly [width: number, height: number]> = {
-  descify: [1600, 878],
+  descify: [1779, 1090],
   ordina: [1600, 1000],
   "descify-web": [1440, 810],
 };
